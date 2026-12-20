@@ -130,6 +130,9 @@
   .stat b{display:block; font-size:1.6rem; line-height:1.2; color:var(--red-bright)}
   @media (prefers-color-scheme: dark){ .stat b{color:var(--yellow)} }
   .stat span{font-size:.88rem; color:var(--muted)}
+  /* 最近更新日期固定一行：字級隨寬度縮放，不換行、不溢出 */
+  .stat-date{flex:1.6 1 190px; padding-left:8px; padding-right:8px}
+  .stat-date b{white-space:nowrap; font-size:clamp(.92rem,4.6vw,1.35rem); line-height:1.45}
 
   /* ── Law list rows ──────────────────────── */
   .law-list{list-style:none; margin:0; padding:6px 0}
@@ -169,7 +172,7 @@
   /* ── Category browse ────────────────────── */
   .cat-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px}
   .cat-card{
-    display:block; text-align:left; background:var(--surface); border:1px solid var(--line);
+    display:flex; flex-direction:column; height:100%; text-align:left; background:var(--surface); border:1px solid var(--line);
     border-radius:14px; box-shadow:var(--shadow); padding:18px; color:var(--ink);
     text-decoration:none;
   }
@@ -177,7 +180,7 @@
   .cat-card .bar{height:6px; border-radius:3px; background:linear-gradient(90deg,var(--red) 50%,var(--yellow) 50%); margin-bottom:12px}
   .cat-card h3{margin:0 0 4px; font-size:1.15rem}
   .cat-card p{margin:0; color:var(--muted); font-size:.92rem}
-  .cat-card .count{margin-top:10px; font-weight:700; color:var(--red-bright)}
+  .cat-card .count{margin-top:auto; padding-top:10px; text-align:right; font-weight:700; color:var(--red-bright)}
   @media (prefers-color-scheme: dark){ .cat-card .count{color:var(--yellow)} }
 
   /* ── About / prose ──────────────────────── */
@@ -243,6 +246,8 @@
   .preamble{padding:6px 2px 14px}
   .preamble p{margin:0 0 12px; font-size:1.03rem; line-height:1.85; text-indent:2em}
   .preamble p:last-child{margin-bottom:2px}
+  /* 總統令落款：總統、國務院院長及日期靠左，不縮排 */
+  .preamble p.sign-off{text-indent:0; text-align:left}
   .back-row{margin-bottom:14px; display:flex; flex-wrap:wrap; gap:10px}
 
   footer.site{
@@ -269,6 +274,8 @@
     .law-row .meta{white-space:normal}
     .chapters,.detail-head,.detail-tools,.prose{padding-left:16px; padding-right:16px}
     .search-card{padding:16px}
+    .stat-date{flex:1 1 130px; padding-left:4px; padding-right:4px}
+    .stat-date b{font-size:clamp(.78rem,3.9vw,1.05rem)}
     .hit-row{flex-wrap:wrap; row-gap:2px; padding-left:16px; padding-right:16px}
     .hit-row .snippet{flex-basis:100%}
   }
@@ -3191,7 +3198,7 @@ var LAWS = [
     "published": "2026-12-20",
     "amended": "",
     "preambleTitle": "全文",
-    "preamble": "根據東寧聯邦共和國國民議院之相關決議，茲制定《國家監察委員會組織法》\n\n自公布之日起生效。\n\n總統 張袋鼠\n國務院院長 嚴雨\n\n國統五年3月12日（中華民國115年12月20日）",
+    "preamble": "根據東寧聯邦共和國國民議院之相關決議，茲制定《國家監察委員會組織法》\n\n自公布之日起生效。\n\n總統 張袋鼠\n國務院院長 嚴　雨\n\n國統五年3月12日（中華民國115年12月20日）",
     "chapters": []
   },
   {
@@ -3201,7 +3208,7 @@ var LAWS = [
     "published": "2026-12-20",
     "amended": "",
     "preambleTitle": "全文",
-    "preamble": "根據東寧聯邦共和國國民議院之相關決議，茲增刪並修正下列法律：\n\n一、增訂《政府組織法》第三十一條至第三十五條條文；修正第三條、第七條、第十二條、第十四條、第十五條、第二十七條條文。\n\n二、刪除《總統府組織法》原第八條條文；修正第五條、第八條至第十一條條文。\n\n三、修正《國務院組織法》第一條、第五條、第九條、第十條條文。\n\n四、修正《國民議院組織法》第一條、第六條條文。\n\n五、修正《司法院組織法》第一條、第二條、第四條條文。\n\n六、修正《國家象徵法》第二條、第五條、第十二條條文。\n\n七、修正《行政基礎法》第一條、第十二條條文。\n\n八、修正《公職人員選舉罷免法》第二條、第四條、第七條、第九條、第十條、第十四條、第十五條、第二十七條、第二十八條條文。\n\n九、修正《公民投票法》第二條、第三條、第七條至第九條、第十五條、第十七條條文。\n\n十、增訂《紀念日及節假日實施法》第三條條文；修正第一條、第二條、第四條至第七條條文。\n\n十一、修正《偉人紀念法》第二條、第八條、第十條、第十一條、第十三條、第十七條至第二十條、第二十二條條文。\n\n十二、修正《外交法》第五條至第八條、第十條、第十三條條文。\n\n十三、修正《行政區劃法》第四條至第八條、第十一條、第十二條、第十五條至第十八條條文。\n\n十四、修正《國籍法》第三條、第五條至第九條、第十一條、第十二條、第十六條至第十九條條文。\n\n十五、修正《反分裂國家法》第六條條文。\n\n十六、修正《戒嚴法》第一條、第四條至第九條條文。\n\n自公布之日起生效。\n\n總統 張袋鼠\n國務院院長 嚴雨\n\n國統五年3月12日（中華民國115年12月20日）",
+    "preamble": "根據東寧聯邦共和國國民議院之相關決議，茲增刪並修正下列法律：\n\n一、增訂《政府組織法》第三十一條至第三十五條條文；修正第三條、第七條、第十二條、第十四條、第十五條、第二十七條條文。\n\n二、刪除《總統府組織法》原第八條條文；修正第五條、第八條至第十一條條文。\n\n三、修正《國務院組織法》第一條、第五條、第九條、第十條條文。\n\n四、修正《國民議院組織法》第一條、第六條條文。\n\n五、修正《司法院組織法》第一條、第二條、第四條條文。\n\n六、修正《國家象徵法》第二條、第五條、第十二條條文。\n\n七、修正《行政基礎法》第一條、第十二條條文。\n\n八、修正《公職人員選舉罷免法》第二條、第四條、第七條、第九條、第十條、第十四條、第十五條、第二十七條、第二十八條條文。\n\n九、修正《公民投票法》第二條、第三條、第七條至第九條、第十五條、第十七條條文。\n\n十、增訂《紀念日及節假日實施法》第三條條文；修正第一條、第二條、第四條至第七條條文。\n\n十一、修正《偉人紀念法》第二條、第八條、第十條、第十一條、第十三條、第十七條至第二十條、第二十二條條文。\n\n十二、修正《外交法》第五條至第八條、第十條、第十三條條文。\n\n十三、修正《行政區劃法》第四條至第八條、第十一條、第十二條、第十五條至第十八條條文。\n\n十四、修正《國籍法》第三條、第五條至第九條、第十一條、第十二條、第十六條至第十九條條文。\n\n十五、修正《反分裂國家法》第六條條文。\n\n十六、修正《戒嚴法》第一條、第四條至第九條條文。\n\n自公布之日起生效。\n\n總統 張袋鼠\n國務院院長 嚴　雨\n\n國統五年3月12日（中華民國115年12月20日）",
     "chapters": []
   },
   {
@@ -3211,7 +3218,7 @@ var LAWS = [
     "published": "2026-12-19",
     "amended": "",
     "preambleTitle": "全文",
-    "preamble": "根據東寧聯邦共和國國民議院之相關決議，茲修正《國籍法》第五條、第十一條。\n\n自公布之日起生效。\n\n總統 張袋鼠\n國務院院長 嚴雨\n\n國統五年3月11日（中華民國115年12月19日）",
+    "preamble": "根據東寧聯邦共和國國民議院之相關決議，茲修正《國籍法》第五條、第十一條。\n\n自公布之日起生效。\n\n總統 張袋鼠\n國務院院長 嚴　雨\n\n國統五年3月11日（中華民國115年12月19日）",
     "chapters": []
   },
   {
@@ -3221,7 +3228,7 @@ var LAWS = [
     "published": "2026-12-13",
     "amended": "",
     "preambleTitle": "全文",
-    "preamble": "為因應我國與駐蒙萊納瓦聯邦互設代表處一事，茲任命以下人員：\n\n張袋鼠為我國駐蒙萊納瓦聯邦代表處全權代表。\n\n自國統五年3月6日起生效，即中華民國115年12月14日起生效。\n\n總統 張袋鼠\n國務院院長 嚴雨\n\n國統五年3月5日（中華民國115年12月13日）",
+    "preamble": "為因應我國與駐蒙萊納瓦聯邦互設代表處一事，茲任命以下人員：\n\n張袋鼠為我國駐蒙萊納瓦聯邦代表處全權代表。\n\n自國統五年3月6日起生效，即中華民國115年12月14日起生效。\n\n總統 張袋鼠\n國務院院長 嚴　雨\n\n國統五年3月5日（中華民國115年12月13日）",
     "chapters": []
   },
   {
@@ -3231,16 +3238,16 @@ var LAWS = [
     "published": "2026-10-24",
     "amended": "",
     "preambleTitle": "全文",
-    "preamble": "根據東寧聯邦共和國國務院國統五年第十次院際會議與國民議院之相關決議，茲任命以下人員：\n\n林政謙為國家監察委員會委員並為主任委員，沈明遠、顧承安、蕭文謙、葉知衡、陳允中、許清和、周敬堯、江慕白、唐若川為國家監察委員會委員。\n\n自國統五年2月1日起生效，即中華民國115年11月11日起生效。\n\n總統 張袋鼠\n國務院院長 嚴雨\n\n國統五年1月14日（中華民國115年10月24日）",
+    "preamble": "根據東寧聯邦共和國國務院國統五年第十次院際會議與國民議院之相關決議，茲任命以下人員：\n\n林政謙為國家監察委員會委員並為主任委員，沈明遠、顧承安、蕭文謙、葉知衡、陳允中、許清和、周敬堯、江慕白、唐若川為國家監察委員會委員。\n\n自國統五年2月1日起生效，即中華民國115年11月11日起生效。\n\n總統 張袋鼠\n國務院院長 嚴　雨\n\n國統五年1月14日（中華民國115年10月24日）",
     "chapters": []
   }
 ];
 
 var CATEGORIES = [
-  { key: "憲法",     desc: "憲法及憲法增修條文，國家根本大法" },
-  { key: "法律",     desc: "國民議會通過、總統公布之法律" },
-  { key: "總統令",   desc: "總統發布之人事、褒揚及其他總統令" },
-  { key: "條約協定", desc: "對外簽署之條約與協定" }
+  { key: "憲法",     unit: "部法規",     desc: "憲法及憲法增修條文，國家根本大法" },
+  { key: "法律",     unit: "部法規",     desc: "國民議會通過、總統公布之法律" },
+  { key: "總統令",   unit: "道總統令",   desc: "總統發布之人事、褒揚及其他總統令" },
+  { key: "條約協定", unit: "份條約協定", desc: "對外簽署之條約與協定" }
 ];
 
 var PAGES = [
@@ -3396,10 +3403,10 @@ function statsHtml(){
     { v: LAWS.length, label: "收錄法規（部）" },
     { v: totalArticles, label: "收錄條文（條）" },
     { v: CATEGORIES.length, label: "法規類別" },
-    { v: latest ? fmtDate(latest.amended || latest.published) : "—", label: "最近更新" }
+    { v: latest ? fmtDate(latest.amended || latest.published) : "—", label: "最近更新", cls: " stat-date" }
   ];
   return '<div class="stats">' + boxes.map(function(b){
-    return '<div class="stat"><b>' + esc(b.v) + '</b><span>' + esc(b.label) + '</span></div>';
+    return '<div class="stat' + (b.cls || "") + '"><b>' + esc(b.v) + '</b><span>' + esc(b.label) + '</span></div>';
   }).join("") + '</div>';
 }
 function catGridHtml(){
@@ -3407,7 +3414,7 @@ function catGridHtml(){
     return '<a class="cat-card" href="' + categoryHref(c.key) + '">' +
       '<div class="bar"></div><h3>' + esc(c.key) + '</h3>' +
       '<p>' + esc(c.desc) + '</p>' +
-      '<div class="count">' + catCount(c.key) + ' 部法規 →</div></a>';
+      '<div class="count">' + catCount(c.key) + ' ' + esc(c.unit) + ' →</div></a>';
   }).join("") + '</div>';
 }
 function searchFormHtml(q, scope, cat){
@@ -3605,7 +3612,11 @@ function pageLaw(id, params){
           esc(law.preambleTitle || "序言") + '</span></button>' +
         '<div class="chapter-body preamble">' +
           law.preamble.split(/\n\n+/).map(function(para){
-            return '<p class="text" data-text="' + esc(para) + '">' +
+            /* 總統令落款（總統／國務院院長／日期）靠左，不加首行縮排 */
+            var signOff = law.category === "總統令" &&
+              /^(總統[\s　]|國務院院長[\s　]|國務院長[\s　]|國統.+年.+月.+日（)/.test(para);
+            return '<p class="text' + (signOff ? " sign-off" : "") +
+              '" data-text="' + esc(para) + '">' +
               highlight(para, kw).replace(/\n/g, "<br>") + '</p>';
           }).join("") +
         '</div></div>'
