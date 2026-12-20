@@ -79,7 +79,9 @@
     border-radius:10px; padding:6px 16px; font-weight:700;
   }
 
-  main{padding:42px 0 40px; min-height:50vh}
+  /* main 同時有 .wrap，須寫 main.wrap，上距才不會被 .wrap 的 padding 蓋掉；
+     上距適中：不貼選單，整體也不離選單太遠 */
+  main.wrap{padding-top:18px; min-height:50vh}
   section{margin-bottom:30px}
   h2.sec{
     display:flex; align-items:center; gap:10px; font-size:1.3rem; margin:0 0 14px;
@@ -89,14 +91,15 @@
   .card{background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow)}
 
   /* ── Page heading / breadcrumb ──────────── */
-  .crumbs{color:var(--muted); font-size:.92rem; margin-bottom:8px}
+  /* 麵包屑靠近下方大標題 */
+  .crumbs{color:var(--muted); font-size:.92rem; margin-bottom:4px}
   .crumbs a{color:var(--muted)}
   .page-head{margin-bottom:20px}
   .page-head h2{margin:0; font-size:clamp(1.6rem,4.5vw,2.2rem); line-height:1.25}
   .page-head h2:focus{outline:none}
   .page-head .lead{margin:8px 0 0; color:var(--muted); font-size:1.02rem}
-  /* 首頁：標題與選單拉開距離，下方小字固定一行 */
-  .page-head.home-head{margin-top:4px}
+  /* 首頁：標題位置適中（靠 main 上距），下方小字固定一行 */
+  .page-head.home-head{margin-top:0}
   .page-head.home-head .lead{
     white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     font-size:clamp(.72rem,3.4vw,1.02rem);
@@ -253,6 +256,10 @@
   .preamble p:last-child{margin-bottom:2px}
   /* 總統令落款：總統、國務院院長及日期靠右，不縮排 */
   .preamble p.sign-off{text-indent:0; text-align:right}
+  /* 條約編號段（一、二、三…）：懸掛縮排，換行與編號後文字齊頭 */
+  .preamble p.numbered{padding-left:2em; text-indent:-2em}
+  /* 條約條號段（第一條、第二條…）：懸掛縮排，換行與條文齊頭 */
+  .preamble p.numbered-wide{padding-left:4em; text-indent:-4em}
   .back-row{margin-bottom:14px; display:flex; flex-wrap:wrap; gap:10px}
 
   footer.site{
@@ -272,7 +279,7 @@
     .nav-link{padding:10px 14px}
   }
   @media (max-width:560px){
-    main{padding-top:32px}
+    main.wrap{padding-top:14px}
     .appendix{padding-left:16px; padding-right:16px}
     .emblem-box{width:58px; height:58px}
     .law-row{flex-wrap:wrap; row-gap:4px}
@@ -3245,6 +3252,36 @@ var LAWS = [
     "preambleTitle": "全文",
     "preamble": "根據東寧聯邦共和國國務院國統五年第十次院際會議與國民議院之相關決議，茲任命以下人員：\n\n林政謙為國家監察委員會委員並為主任委員，沈明遠、顧承安、蕭文謙、葉知衡、陳允中、許清和、周敬堯、江慕白、唐若川為國家監察委員會委員。\n\n自國統五年2月1日起生效，即中華民國115年11月11日起生效。\n\n總統 張袋鼠\n國務院院長 嚴　雨\n\n國統五年1月14日（中華民國115年10月24日）",
     "chapters": []
+  },
+  {
+    "id": "novara-treaty",
+    "name": "東寧聯邦共和國與最尊貴的格蘭迪亞和奧格洛伊及其他領地聯邦和平親善條約",
+    "category": "條約協定",
+    "published": "2026-10-05",
+    "amended": "",
+    "preambleTitle": "全文",
+    "preamble": "東寧聯邦共和國和格蘭迪亞奧格洛伊聯邦最卓越的聯邦君主執政夏洛特一世和女皇索菲亞兩陛下，爲鞏固東寧聯邦共和國國民和兩陛下臣民之友誼，發展東寧聯邦共和國和兩陛下之間之合作關係，維護國際和平與安全，東寧聯邦共和國委派總統暨外交部部長張袋鼠及兩陛下欽命內閣總理總長暨首席度支大臣非常尊敬的開國元勳沈雲深議員作全權代表，擬以下各條：\n\n一、本條約得簡名為《諾瓦拉條約》。\n\n二、嗣後兩陛下和東寧聯邦共和國在互相尊重主權、互不侵犯、互不幹涉內政、平等互利、和平共處等各項原則的基礎上，發展持久的友好關係。嗣後兩陛下和東寧聯邦共和國永存平和，所屬人民彼此友睦。\n\n三、嗣後兩陛下和東寧聯邦共和國不論何時何地何處發生爭端時，不以武力或一切暴力行徑解決。\n\n四、嗣後兩陛下和東寧聯邦共和國應定時對話，推動兩國關係持續發展。\n\n五、以上各條之修訂、廢除得由兩陛下和東寧聯邦共和國相互通知，召集會議，俟得共識，此後以憲法程序批准後，速行相交，以後生效。\n\n六、以上各條，俟二國以憲法程序批准後，速行相交，以後生效。\n\n七、以上各條以正體中文書寫，一式兩份，具同等效力。\n\n以上全權代表於下開畫押，以昭信守。",
+    "chapters": []
+  },
+  {
+    "id": "helis-joint-declaration",
+    "name": "東寧聯邦共和國與赫里斯人民共和國共同宣言",
+    "category": "條約協定",
+    "published": "2025-02-20",
+    "amended": "",
+    "preambleTitle": "全文",
+    "preamble": "東寧聯邦共和國中央人民政府與赫里斯人民共和國政府經過友好協商，基於國際和平、馬克思列寧主義及無產階級國際主義原則，相互友好、緊密提攜。並以此維護國際和平及兩國人民間之友好關係，共同簽署本宣言：\n\n一、東寧聯邦共和國與赫里斯人民共和國相互尊重主權及領土。\n\n二、東寧聯邦共和國與赫里斯人民共和國，以和平友善方式，相互合作及提攜，以鞏固兩國社會主義建設。\n\n三、東寧聯邦共和國與赫里斯人民共和國基於本宣言，應在簽署本宣言後另締結合作交流條約，以鞏固本宣言之內容。\n\n西元二零二五年二月二十日，於赫里斯人民共和國長崎素市\n\n東寧聯邦共和國全權代表\nZhang Dai Shu\n\n赫里斯人民共和國全權代表",
+    "chapters": []
+  },
+  {
+    "id": "helis-alliance-treaty",
+    "name": "東寧聯邦共和國與赫里斯人民共和國友好同盟互助條約",
+    "category": "條約協定",
+    "published": "2025-02-20",
+    "amended": "",
+    "preambleTitle": "全文",
+    "preamble": "東寧聯邦共和國總統及赫里斯人民共和國全國蘇維埃代表大會常務委員會基於馬克思列寧主義及無產階級國際主義的原則，維護國際和平及鞏固和加強赫里斯人民共和國及東寧聯邦共和國之間的友好關係。\n\n雙方基於此目的，決定締結本條約，並各派全權代表如下：\n東寧聯邦共和國總統特派：東寧聯邦共和國總統兼國務院外交部部長張袋鼠；\n赫里斯人民共和國全國蘇維埃代表大會常務委員會特派：赫里斯人民共和國全國蘇維埃代表大會主席兼政務院總理兼外交部長YX1883；\n\n兩全權代表經互相校閱全權證書認為妥善後，同意下述各條：\n\n第一條　締約國雙方承諾共同維護社會主義國家之間的友好及和平關係而努力。\n\n第二條　締約國雙方承諾不加入、不締結反對對方之同盟、條約，並不參加反對對方之同盟、條約措施及行為。\n\n第三條　締約國雙方任一方受到攻擊時，應全力幫助。\n\n第四條　締約國雙方承諾一切涉及雙方之國際問題，皆應相互溝通協商。\n\n第五條　締約國雙方承諾以平等互利的原則，加強雙方的政治、經濟、文化交流。\n\n第六條　本條約經雙方批准，交換批准數後生效。\n\n第七條　本條約未經雙方宣布廢除及另訂條約時，將持續有效。\n\n東寧聯邦共和國全權代表\nZhang Dai Shu\n\n赫里斯人民共和國全權代表\nYX1883\n\n二零二五年二月二十日　於中華民國台北市",
+    "chapters": []
   }
 ];
 
@@ -3627,7 +3664,14 @@ function pageLaw(id, params){
             /* 總統令落款（總統／國務院院長／日期）靠右，不加首行縮排 */
             var signOff = law.category === "總統令" &&
               /^(總統[\s　]|國務院院長[\s　]|國務院長[\s　]|國統.+年.+月.+日（)/.test(para);
+            /* 條約編號段（一、二、三…／第一條、第二條…）懸掛縮排；前言與結尾不編號 */
+            var numbered = law.category === "條約協定" &&
+              /^[一二三四五六七八九十]+、/.test(para);
+            var numberedWide = law.category === "條約協定" &&
+              /^第[一二三四五六七八九十百]+條/.test(para);
             return '<p class="text' + (signOff ? " sign-off" : "") +
+              (numbered ? " numbered" : "") +
+              (numberedWide ? " numbered-wide" : "") +
               '" data-text="' + esc(para) + '">' +
               highlight(para, kw).replace(/\n/g, "<br>") + '</p>';
           }).join("") +
