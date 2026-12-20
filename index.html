@@ -27,6 +27,7 @@
     }
   }
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   html{scroll-behavior:smooth}
   @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
   body{
@@ -150,6 +151,20 @@
   .empty .big{font-size:1.15rem; font-weight:700; color:var(--ink); margin-bottom:6px}
   .empty img{width:64px; opacity:.9; margin-bottom:10px; border-radius:10px; background:#fff; padding:4px}
   .result-note{padding:12px 18px 0; color:var(--muted); font-size:.92rem}
+  .search-summary{margin:0 0 12px; color:var(--muted); font-size:.95rem}
+  .search-hit-card{margin-bottom:14px; overflow:hidden}
+  .hit-list{list-style:none; margin:0; padding:4px 0 8px}
+  .hit-row{
+    display:flex; align-items:baseline; gap:12px; padding:9px 18px;
+    color:var(--ink); text-decoration:none; line-height:1.7;
+  }
+  .hit-list li + li .hit-row{border-top:1px dashed var(--line)}
+  .hit-row:hover{background:var(--yellow-soft)}
+  .hit-row .no{flex:0 0 auto; font-weight:700; color:var(--red-bright); white-space:nowrap}
+  @media (prefers-color-scheme: dark){ .hit-row .no{color:var(--yellow)} }
+  .hit-row .snippet{flex:1 1 auto; min-width:0}
+  .hit-row .hit-chapter{flex:0 0 auto; color:var(--muted); font-size:.85rem; white-space:nowrap}
+  .hit-more{padding:10px 18px 14px; color:var(--muted); font-size:.92rem}
 
   /* ── Category browse ────────────────────── */
   .cat-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:14px}
@@ -244,6 +259,8 @@
     .law-row .meta{white-space:normal}
     .chapters,.detail-head,.detail-tools,.prose{padding-left:16px; padding-right:16px}
     .search-card{padding:16px}
+    .hit-row{flex-wrap:wrap; row-gap:2px; padding-left:16px; padding-right:16px}
+    .hit-row .snippet{flex-basis:100%}
   }
 </style>
 </head>
@@ -1289,17 +1306,6 @@ function articleCount(law){
   });
   return n;
 }
-function lawFullText(law){
-  var parts = [law.name];
-  if(law.preamble) parts.push(law.preamble);
-  (law.chapters || []).forEach(function(ch){
-    parts.push(ch.title || "");
-    (ch.articles || []).forEach(function(a){
-      parts.push(a.section ? a.section : a.no + " " + a.text);
-    });
-  });
-  return parts.join("\n");
-}
 function byLatest(a, b){
   var da = a.amended || a.published || "";
   var db = b.amended || b.published || "";
@@ -1338,6 +1344,66 @@ function lawListCard(items, kw, note, emptyMsg){
     '<ul class="law-list">' +
     items.map(function(l){ return lawRow(l, kw); }).join("") +
     '</ul></div>';
+}
+/* 只回傳條文（或序言段落）本身含關鍵字的項目，章節標題不算 */
+function matchingArticles(law, kw){
+  var k = String(kw || "").trim().toLowerCase();
+  var out = [];
+  if(!k) return out;
+  if(law.preamble){
+    law.preamble.split(/\n\n+/).forEach(function(para){
+      if(para.toLowerCase().indexOf(k) >= 0)
+        out.push({ no: "序言", text: para, chapter: "序言" });
+    });
+  }
+  (law.chapters || []).forEach(function(ch){
+    (ch.articles || []).forEach(function(a){
+      if(a.no && (a.no + " " + a.text).toLowerCase().indexOf(k) >= 0)
+        out.push({ no: a.no, text: a.text, chapter: ch.title || "" });
+    });
+  });
+  return out;
+}
+function snippet(text, kw){
+  var flat = String(text).replace(/\s*\n\s*/g, " ");
+  var idx = flat.toLowerCase().indexOf(String(kw).toLowerCase());
+  if(idx < 0) return flat.length > 120 ? flat.slice(0, 120) + "…" : flat;
+  var start = Math.max(0, idx - 36);
+  var end = Math.min(flat.length, idx + kw.length + 72);
+  return (start > 0 ? "…" : "") + flat.slice(start, end) +
+    (end < flat.length ? "…" : "");
+}
+function searchHitCards(entries, q){
+  return entries.map(function(entry){
+    var law = entry.law, hits = entry.hits;
+    var dateLabel = law.amended
+      ? "修正 " + fmtDate(law.amended)
+      : "公布 " + fmtDate(law.published);
+    var head = '<a class="law-row" href="' + lawHref(law, q) + '">' +
+      '<span class="tag">' + esc(law.category) + '</span>' +
+      '<span class="name">' + highlight(law.name, q) + '</span>' +
+      '<span class="meta">' + esc(dateLabel) + '・共 ' + articleCount(law) + ' 條</span></a>';
+    if(!hits.length){
+      return '<div class="card search-hit-card">' + head +
+        '<div class="result-note" style="padding-bottom:14px">法規名稱符合關鍵字，條文中無此詞。</div></div>';
+    }
+    var shown = hits.slice(0, 20);
+    var rows = shown.map(function(h){
+      return '<li><a class="hit-row" href="' + lawHref(law, q) + '">' +
+        '<span class="no">' + highlight(h.no, q) + '</span>' +
+        '<span class="snippet">' + highlight(snippet(h.text, q), q) + '</span>' +
+        (h.chapter ? '<span class="hit-chapter">' + esc(h.chapter) + '</span>' : "") +
+        '</a></li>';
+    }).join("");
+    var more = hits.length > shown.length
+      ? '<div class="hit-more">尚有 ' + (hits.length - shown.length) +
+        ' 條符合，<a href="' + lawHref(law, q) + '">點此只看全部符合條文 →</a></div>'
+      : "";
+    return '<div class="card search-hit-card">' + head +
+      '<div class="result-note">含關鍵字的條文共 ' + hits.length +
+      ' 條，點選後只顯示這些條文：</div>' +
+      '<ul class="hit-list">' + rows + '</ul>' + more + '</div>';
+  }).join("");
 }
 function statsHtml(){
   var totalArticles = LAWS.reduce(function(s,l){ return s + articleCount(l); }, 0);
@@ -1397,7 +1463,7 @@ function pageHome(){
     '<section aria-label="法規搜尋"><div class="card search-card">' +
       '<h2 class="sec">法規搜尋<a class="more" href="#/search">進階搜尋 →</a></h2>' +
       searchFormHtml("", "all", "全部") +
-      '<p class="search-hint">可依法規名稱或條文內容關鍵字查詢，並以類別縮小範圍；點選法規名稱即可閱讀完整條文。</p>' +
+      '<p class="search-hint">可依法規名稱或條文內容關鍵字查詢，並以類別縮小範圍；搜尋只列出出現關鍵字的條文，點選後只顯示符合條文，清除搜尋可恢復全部。</p>' +
       statsHtml() +
     '</div></section>' +
     '<section aria-label="最新法規動態">' +
@@ -1471,23 +1537,34 @@ function pageSearch(params){
   var results = "";
   if(q || cat !== "全部"){
     var kw = q.toLowerCase();
-    var items = LAWS.filter(function(law){
-      if(cat !== "全部" && law.category !== cat) return false;
-      if(!kw) return true;
-      if(scope === "name") return law.name.toLowerCase().indexOf(kw) >= 0;
-      if(scope === "text") return lawFullText(law).toLowerCase().indexOf(kw) >= 0;
-      return law.name.toLowerCase().indexOf(kw) >= 0 ||
-             lawFullText(law).toLowerCase().indexOf(kw) >= 0;
-    }).sort(byLatest);
+    var entries = [];
+    LAWS.slice().sort(byLatest).forEach(function(law){
+      if(cat !== "全部" && law.category !== cat) return;
+      if(!kw){ entries.push({ law: law, hits: [] }); return; }
+      var nameHit = law.name.toLowerCase().indexOf(kw) >= 0;
+      var hits = scope === "name" ? [] : matchingArticles(law, q);
+      var matched = scope === "name" ? nameHit
+        : scope === "text" ? hits.length > 0
+        : nameHit || hits.length > 0;
+      if(matched) entries.push({ law: law, hits: hits });
+    });
     if(!LAWS.length){
       results = '<div class="card">' + emptyState("法規資料整理中，目前尚無可搜尋的法規。") + '</div>';
-    } else if(!items.length){
+    } else if(!entries.length){
       results = '<div class="card"><div class="empty">' +
-        '<div class="big">查無符合的法規</div>' +
-        '<div>請調整關鍵字、搜尋範圍或類別後再試一次。</div></div></div>';
+        '<div class="big">查無符合的法規或條文</div>' +
+        '<div>沒有條文出現「' + esc(q) + '」，請調整關鍵字、搜尋範圍或類別後再試一次。</div></div></div>';
+    } else if(q){
+      var totalHits = entries.reduce(function(s, e){ return s + e.hits.length; }, 0);
+      results = '<p class="search-summary">關鍵字「' + esc(q) + '」共找到 ' +
+        entries.length + ' 部法規' +
+        (scope === "name" ? "（名稱符合）。"
+          : '、' + totalHits + ' 條含此詞的條文，只列出符合的條文。') +
+        '</p>' +
+        searchHitCards(entries, q);
     } else {
-      results = lawListCard(items, q,
-        (q ? "關鍵字「" + q + "」" : "類別「" + cat + "」") + "共找到 " + items.length + " 部法規");
+      results = lawListCard(entries.map(function(e){ return e.law; }), "",
+        "類別「" + cat + "」共找到 " + entries.length + " 部法規");
     }
   }
   return pageHead("法規搜尋",
@@ -1495,7 +1572,7 @@ function pageSearch(params){
       '<a href="#/">首頁</a> ／ 法規搜尋') +
     '<section aria-label="搜尋條件"><div class="card search-card">' +
       searchFormHtml(q, scope, cat) +
-      '<p class="search-hint">搜尋結果會顯示在下方；點選法規名稱進入條文頁，關鍵字將在條文中標示。</p>' +
+      '<p class="search-hint">搜尋結果只列出出現關鍵字的條文；點選後條文頁也只顯示符合的條文，清除搜尋即可恢復全部。</p>' +
     '</div></section>' +
     (results ? '<section aria-label="搜尋結果"><h2 class="sec">搜尋結果</h2>' + results + '</section>' : "");
 }
@@ -1522,8 +1599,8 @@ function pageAbout(){
       '<ul>' +
         '<li><a href="#/categories">法規分類</a>：依四個類別瀏覽，每個分類都有自己的列表頁。</li>' +
         '<li><a href="#/laws">全部法規</a>與<a href="#/latest">最新法規</a>：依公布／修正日期新至舊排列。</li>' +
-        '<li><a href="#/search">法規搜尋</a>：可搜尋法規名稱或條文內容，並限定類別。</li>' +
-        '<li>每部法規都有獨立的條文頁網址，可直接分享或加入書籤；條文頁內亦可搜尋關鍵字並展開／收合章節。</li>' +
+        '<li><a href="#/search">法規搜尋</a>：可搜尋法規名稱或條文內容，並限定類別；結果只列出出現關鍵字的條文。</li>' +
+        '<li>每部法規都有獨立的條文頁網址，可直接分享或加入書籤；條文頁內搜尋關鍵字只顯示符合的條文，清除搜尋恢復全部，亦可展開／收合章節。</li>' +
       '</ul>' +
       '<h3>收錄狀態</h3>' +
       (LAWS.length
@@ -1589,12 +1666,18 @@ function pageLaw(id, params){
       '</div>' +
       '<div class="detail-tools">' +
         '<input type="search" id="inLawSearch" value="' + esc(kw) + '"' +
-          ' placeholder="在本法規條文中搜尋關鍵字…" aria-label="條文內搜尋">' +
-        '<span class="hit-count" id="hitCount"></span>' +
+          ' placeholder="搜尋關鍵字，只顯示出現此詞的條文…" aria-label="條文內搜尋">' +
+        '<button type="button" class="btn btn-ghost" id="clearInLawSearch"' +
+          (kw ? "" : " hidden") + '>清除搜尋</button>' +
+        '<span class="hit-count" id="hitCount" aria-live="polite"></span>' +
         '<button type="button" class="btn btn-ghost" id="expandAll">全部展開</button>' +
         '<button type="button" class="btn btn-ghost" id="collapseAll">全部收合</button>' +
       '</div>' +
-      '<div class="chapters">' + (chaptersHtml || emptyState("本法規條文整理中。")) + '</div>' +
+      '<div class="chapters">' + (chaptersHtml || emptyState("本法規條文整理中。")) +
+        '<div class="empty" id="inLawEmpty" hidden>' +
+          '<div class="big">無符合的條文</div>' +
+          '<div id="inLawEmptyText"></div></div>' +
+      '</div>' +
     '</div>';
 }
 
@@ -1694,6 +1777,12 @@ function render(){
   var input = document.getElementById("inLawSearch");
   if(input){
     input.addEventListener("input", function(){ applyInLawSearch(input.value); });
+    input.addEventListener("search", function(){ applyInLawSearch(input.value); });
+    document.getElementById("clearInLawSearch").addEventListener("click", function(){
+      input.value = "";
+      applyInLawSearch("");
+      input.focus();
+    });
     document.getElementById("expandAll").addEventListener("click", function(){ setAllChapters(true); });
     document.getElementById("collapseAll").addEventListener("click", function(){ setAllChapters(false); });
     if(input.value.trim()) applyInLawSearch(input.value);
@@ -1707,21 +1796,83 @@ function setAllChapters(open){
     if(head) head.setAttribute("aria-expanded", String(open));
   });
 }
+/* 條文內搜尋：只留下出現關鍵字的條文，其餘條文、節標題與整章隱藏；
+   清除關鍵字（空字串）即恢復全部條文。 */
 function applyInLawSearch(kw){
   kw = (kw || "").trim();
-  var hits = 0;
-  document.querySelectorAll("#detailCard .text").forEach(function(el){
-    var raw = el.getAttribute("data-text") || "";
-    if(kw){
-      hits += raw.toLowerCase().split(kw.toLowerCase()).length - 1;
-      el.innerHTML = highlight(raw, kw).replace(/\n/g, "<br>");
-    } else {
-      el.innerHTML = esc(raw).replace(/\n/g, "<br>");
+  var k = kw.toLowerCase();
+  var matchArticles = 0, matchParas = 0, occurrences = 0;
+
+  document.querySelectorAll("#detailCard .chapter").forEach(function(chapter){
+    var chapterHas = false;
+    var sectionHead = null, sectionHas = false;
+    function flushSection(){
+      if(!sectionHead) return;
+      var headHit = !!kw &&
+        sectionHead.textContent.toLowerCase().indexOf(k) >= 0;
+      if(headHit) chapterHas = true;
+      sectionHead.hidden = !!kw && !sectionHas && !headHit;
+      if(kw && headHit)
+        sectionHead.innerHTML = highlight(sectionHead.textContent, kw);
+      else
+        sectionHead.textContent = sectionHead.textContent;
+      sectionHead = null; sectionHas = false;
+    }
+    var body = chapter.querySelector(".chapter-body");
+    if(body){
+      Array.prototype.forEach.call(body.children, function(el){
+        if(el.classList.contains("section-head")){
+          flushSection();
+          sectionHead = el;
+          return;
+        }
+        var textEl = el.classList.contains("article")
+          ? el.querySelector(".text") : el;
+        if(!textEl) return;
+        var raw = textEl.getAttribute("data-text") || "";
+        var noEl = el.querySelector(".no");
+        var no = noEl ? noEl.textContent : "";
+        var matched = !kw ||
+          (no + " " + raw).toLowerCase().indexOf(k) >= 0;
+        el.hidden = !matched;
+        if(kw && matched){
+          chapterHas = true;
+          sectionHas = true;
+          if(no) matchArticles += 1; else matchParas += 1;
+          occurrences += (no + " " + raw).toLowerCase().split(k).length - 1;
+        }
+        textEl.innerHTML = (kw && matched
+          ? highlight(raw, kw) : esc(raw)).replace(/\n/g, "<br>");
+        if(noEl) noEl.innerHTML = kw && matched ? highlight(no, kw) : esc(no);
+      });
+    }
+    flushSection();
+    chapter.hidden = !!kw && !chapterHas;
+    if(kw && chapterHas){
+      chapter.classList.remove("collapsed");
+      var head = chapter.querySelector(".chapter-head");
+      if(head) head.setAttribute("aria-expanded", "true");
     }
   });
-  if(kw && hits > 0) setAllChapters(true);
+
+  var total = matchArticles + matchParas;
+  var empty = document.getElementById("inLawEmpty");
+  if(empty){
+    empty.hidden = !(kw && total === 0);
+    if(kw && total === 0)
+      document.getElementById("inLawEmptyText").textContent =
+        "本法規沒有條文出現「" + kw + "」，清除搜尋即可恢復全部條文。";
+  }
   var hc = document.getElementById("hitCount");
-  if(hc) hc.textContent = kw ? (hits ? "共 " + hits + " 處符合" : "無符合條文") : "";
+  if(hc){
+    hc.textContent = !kw ? ""
+      : total === 0 ? "無符合條文"
+      : "符合 " + matchArticles + " 條" +
+        (matchParas ? "・序言 " + matchParas + " 段" : "") +
+        "（共 " + occurrences + " 處）";
+  }
+  var clearBtn = document.getElementById("clearInLawSearch");
+  if(clearBtn) clearBtn.hidden = !kw;
 }
 
 /* ── 事件 ─────────────────────────────────────────────── */
