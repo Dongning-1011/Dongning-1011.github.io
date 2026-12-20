@@ -144,6 +144,11 @@
   .law-list li:last-child .law-row{border-bottom:0}
   .law-row:hover{background:var(--yellow-soft)}
   .law-row .name{flex:1 1 auto; font-weight:700; min-width:0}
+  /* 統令字號固定寬度：數字寬窄不一（1 較窄）也不影響後面標題的起始位置，五道令齊頭 */
+  .law-row .decree-no{
+    display:inline-block; width:calc(4em + 9ch + .4em); white-space:nowrap;
+    font-variant-numeric:tabular-nums; font-feature-settings:"tnum" 1;
+  }
   .law-row .meta{flex:0 0 auto; color:var(--muted); font-size:.9rem; white-space:nowrap}
   .tag{
     flex:0 0 auto; font-size:.8rem; font-weight:700; padding:2px 10px; border-radius:999px;
@@ -246,8 +251,8 @@
   .preamble{padding:6px 2px 14px}
   .preamble p{margin:0 0 12px; font-size:1.03rem; line-height:1.85; text-indent:2em}
   .preamble p:last-child{margin-bottom:2px}
-  /* 總統令落款：總統、國務院院長及日期靠左，不縮排 */
-  .preamble p.sign-off{text-indent:0; text-align:left}
+  /* 總統令落款：總統、國務院院長及日期靠右，不縮排 */
+  .preamble p.sign-off{text-indent:0; text-align:right}
   .back-row{margin-bottom:14px; display:flex; flex-wrap:wrap; gap:10px}
 
   footer.site{
@@ -3271,6 +3276,13 @@ function highlight(text, kw){
   var pattern = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return safe.replace(new RegExp("(" + pattern + ")", "gi"), "<mark>$1</mark>");
 }
+/* 總統令名稱拆出統令字號固定寬度欄位，後面標題起始位置齊頭 */
+function lawNameHtml(law, kw){
+  var m = /^(統令字\d+號)\s+(.*)$/.exec(law.name);
+  if(!m) return highlight(law.name, kw);
+  return '<span class="decree-no">' + highlight(m[1], kw) + '</span>' +
+    highlight(m[2], kw);
+}
 function fmtDate(d){
   if(!d) return "—";
   var p = String(d).split("-");
@@ -3317,7 +3329,7 @@ function lawMeta(law){
 function lawRow(law, kw){
   return '<li><a class="law-row" href="' + lawHref(law, kw) + '">' +
     '<span class="tag">' + esc(law.category) + '</span>' +
-    '<span class="name">' + highlight(law.name, kw) + '</span>' +
+    '<span class="name">' + lawNameHtml(law, kw) + '</span>' +
     '<span class="meta">' + esc(lawMeta(law)) + '</span>' +
     '</a></li>';
 }
@@ -3372,7 +3384,7 @@ function searchHitCards(entries, q){
     var law = entry.law, hits = entry.hits;
     var head = '<a class="law-row" href="' + lawHref(law, q) + '">' +
       '<span class="tag">' + esc(law.category) + '</span>' +
-      '<span class="name">' + highlight(law.name, q) + '</span>' +
+      '<span class="name">' + lawNameHtml(law, q) + '</span>' +
       '<span class="meta">' + esc(lawMeta(law)) + '</span></a>';
     if(!hits.length){
       return '<div class="card search-hit-card">' + head +
@@ -3612,7 +3624,7 @@ function pageLaw(id, params){
           esc(law.preambleTitle || "序言") + '</span></button>' +
         '<div class="chapter-body preamble">' +
           law.preamble.split(/\n\n+/).map(function(para){
-            /* 總統令落款（總統／國務院院長／日期）靠左，不加首行縮排 */
+            /* 總統令落款（總統／國務院院長／日期）靠右，不加首行縮排 */
             var signOff = law.category === "總統令" &&
               /^(總統[\s　]|國務院院長[\s　]|國務院長[\s　]|國統.+年.+月.+日（)/.test(para);
             return '<p class="text' + (signOff ? " sign-off" : "") +
